@@ -7,14 +7,20 @@
 </head>
 
 <body>
-    <img width="400" height="1"> <!-- used to keep size consistant -->
-    <br>
-
+    <button id="back"><</button>
+    <button id="popout">Popout</button>
+    <img width="400" height="1" id="bar"> <!-- used to keep size consistant -->
+    
     <div id="top">
-        <h2 id="title" class="inlineWithButton">Add New Note</h2>
+        <div id="titleDiv" class="inlineWithButton">
+            <h2 id="title" class="inlineWithButton">Add New Note</h2>
+        </div>
+        <button id="Rename"><img src="imgs/edit.png"></button>
+        <button id="Save" hidden>Save</button>
+        <button id="Cancel" hidden>Cancel</button>
+        
         <button id="reveal">Hide</button> 
-        <button id="popout">Popout</button>
-        <button id="x">x</button>
+        
     </div>
     <div id="new">
         <button id="clearHead">Clear</button>
@@ -36,7 +42,7 @@
 
     <div id="savedText"></div>
 
-    <script src="script.js"></script>
+    <script src="scripts/script.js"></script>
 </body>
 
 </html>

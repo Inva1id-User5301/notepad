@@ -21,6 +21,9 @@ document.getElementById("clearText").addEventListener("click", ClearText);
 document.getElementById("copyNew").addEventListener("click", CopyText);
 document.getElementById("DeleteAll").addEventListener("click", DeleteAll);
 document.getElementById("SaveAll").addEventListener("click", SaveAll);
+document.getElementById("Rename").addEventListener("click", Rename);
+document.getElementById("Save").addEventListener("click", RenameSave);
+document.getElementById("Cancel").addEventListener("click", RenameCancel);
 head.addEventListener("change", LocalSaveChanges)
 text.addEventListener("change", LocalSaveChanges)
 // #endregion
@@ -39,9 +42,10 @@ RestoreOld();
 // #endregion
 
 
-document.getElementById('x').addEventListener("click", x)
-async function x() {
-    var t = await chrome.storage.session.set({page: "home"});
+document.getElementById('back').addEventListener("click", back)
+async function back() {
+    await chrome.storage.session.set({page: "home"});
+    
     window.location.href = "home.html";
 
 }
@@ -62,9 +66,57 @@ function PopOut() {
 }
 
 async function GetTitle() {
-    var t = await chrome.storage.session.get(["title"]);
+    var t = await chrome.storage.local.get(["title"]);
     var Title = t.title;
-    if (Title != undefined) { document.getElementById("title").innerHTML = Title; }
+    if (Title != undefined) { 
+        document.getElementById("title").innerHTML = Title;
+        await chrome.storage.local.set({ title: Title });
+    }
+}
+
+function Rename() {
+    var content = document.getElementById("title");
+    var val = content.innerHTML;
+    content.innerHTML = "";
+    
+    const editBox = document.createElement('input');
+    editBox.type = text;
+    editBox.id = "newtitle";
+    editBox.value = val;
+    editBox.defaultValue = val;
+    editBox.placeholder = "Enter new note Title";
+    editBox.autofocus = true;
+    // editBox.size = 40;
+    document.getElementById("Rename").hidden = true;
+    document.getElementById("Save").hidden = false;
+    document.getElementById("Cancel").hidden = false;
+    document.getElementById("titleDiv").appendChild(editBox);
+}
+
+async function RenameSave() {
+    var box = document.getElementById("newtitle");
+    var tit = document.getElementById("title");
+    if (box.value == "") {
+        tit.innerHTML = box.defaultValue;
+    }
+    else {
+        tit.innerHTML = box.value;
+        await chrome.storage.local.set({ title: box.value });
+    }
+    document.getElementById("Rename").hidden = false;
+    document.getElementById("Save").hidden = true;
+    document.getElementById("Cancel").hidden = true;
+    box.remove();
+}
+
+function RenameCancel() {
+    var box = document.getElementById("newtitle");
+    var tit = document.getElementById("title");
+    tit.innerHTML = box.defaultValue;
+    document.getElementById("Rename").hidden = false;
+    document.getElementById("Save").hidden = true;
+    document.getElementById("Cancel").hidden = true;
+    box.remove();
 }
 
 /** Delete all notes */
@@ -77,6 +129,7 @@ function DeleteAll() {
 
 /** Saves all notes to file in format:  Heading0 \n Content0 \n\n Heading1 \n Content1 \n\n... */
 function SaveAll() {
+    let title = document.getElementById("title").innerHTML
     let note = "";
     for (let i = 0; i < h.length; i++) {
         note += h[i] + "\n" + t[i] + "\n\n";
@@ -84,7 +137,7 @@ function SaveAll() {
 
     var element = document.createElement('a');
     element.setAttribute('href', 'data:text/plain;charset=utf-8,' + encodeURIComponent(note));
-    element.setAttribute('download', "Notes");
+    element.setAttribute('download', title);
     element.style.display = 'none';
     document.body.appendChild(element);
     element.click();
@@ -471,5 +524,24 @@ async function saveToCache() {
     await chrome.storage.local.set({ headers: h });
     await chrome.storage.local.set({ text: t });
 }
+
 // #endregion
 
+async function Pasteimage() {
+    try {
+        const clipObj = await navigator.clipboard.read();
+        for (const item of clipObj) {
+            console.log(clipObj, item)
+            if (!item.types.includes("image/png")) {
+                throw new Error("not image");
+            }
+            const blob = await item.getType("image/png");
+            var img = document.createElement(`img`);
+            img.src = URL.createObjectURL(blob);
+            noteList.appendChild(img);
+        }
+    }
+    catch (e) {
+        console.log(e);
+    }
+}

@@ -31,13 +31,23 @@ textarea {
 }
 
 /* ID */
+#bar {
+  padding: 0;
+  margin: 0;
+  /* border: 1px solid black; */
+}
+
+#back {
+  margin: 0;
+  display: inline;
+}
+
 #mid {
   padding-bottom: 10px;
 }
 
 #reveal {
-  margin-left: 10px;
-  /* float: inline-start; */
+  float: right;
 }
 
 #popout {

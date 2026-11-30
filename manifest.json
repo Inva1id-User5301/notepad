@@ -4,10 +4,12 @@
   "version": "1.2",
   "manifest_version": 3,
   "action": {
-    "default_popup": "home.html",
-    "default_icon": "icon.png"
+    "default_popup": "main.html",
+    "default_icon": "img/icon.png"
   },
   "permissions": [
-    "storage"
+    "storage",
+    "clipboardWrite",
+    "clipboardRead"
   ]
 }

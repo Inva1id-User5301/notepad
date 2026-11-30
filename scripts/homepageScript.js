@@ -7,6 +7,7 @@ var createNew = document.getElementById("newConfirm");
 
 createNew.addEventListener("click", createNote);
 
+
 displayList();
 
 
