@@ -47,8 +47,7 @@ textarea {
 }
 
 #reveal {
-  margin-left: 10px;
-  /* float: inline-start; */
+  float: right;
 }
 
 #popout {
