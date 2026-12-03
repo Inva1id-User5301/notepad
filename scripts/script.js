@@ -211,6 +211,7 @@ function AddText(dummy = 'fuk u', headings = head.value, contents = text.value, 
     saveToCache();
     ClearHead();
     ClearText();
+    LocalSaveChanges();
 }
 
 /** Save and show new text under the 'Saved' list */

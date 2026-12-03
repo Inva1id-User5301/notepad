@@ -39,7 +39,7 @@ async function createNote() {
             text: []
         });
         window.location.href = "main.html";
-        // NewName.value = "";
+        NewName.value = "";
     }
     else {
         document.getElementById("ErrorMsg").hidden = false;      
@@ -83,8 +83,6 @@ async function displayList() {
         name.tabIndex = del.tabIndex= 1;
         name.addEventListener("click", () => Rename())
         del.addEventListener("click", () => Delete(i, fulllist[i]))
-
-        
 
         clickObj.appendChild(Item);
         clickObj.appendChild(name);
