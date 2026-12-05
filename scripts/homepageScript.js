@@ -1,3 +1,5 @@
+const delay = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
 var buttonPressed = false;
 
 var noteList = document.getElementById("notesList");
@@ -42,7 +44,9 @@ async function createNote() {
         NewName.value = "";
     }
     else {
-        document.getElementById("ErrorMsg").hidden = false;      
+        document.getElementById("ErrorMsg").hidden = false;
+        await delay(1000);
+        document.getElementById("ErrorMsg").hidden = true;      
     }   
 }
 

@@ -7,9 +7,12 @@
 </head>
 
 <body>
+    <div style="text-align: center;">
+    <p id="message"></p>
     <button id="back"><</button>
-    <button id="popout">Popout</button>
+    <button id="popout" >Popout</button>
     <img width="400" height="1" id="bar"> <!-- used to keep size consistant -->
+    </div>
     
     <div id="top">
         <div id="titleDiv" class="inlineWithButton">
@@ -38,6 +41,10 @@
         <h2 class="inlineWithButton" style="padding-bottom: 100px;">Saved Notes</h2>
         <button id="DeleteAll">Delete All</button>
         <button id="SaveAll">Save All</button>
+        <input type="file" id="file" name="file" multiple hidden>
+        <label for="file" id="loadfile">Load files</label>
+
+
     </div>
 
     <div id="savedText"></div>

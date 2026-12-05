@@ -66,6 +66,20 @@ textarea {
   margin-left: 10px;
 }
 
+#load {
+  margin-left: 10px;
+}
+
+#back {
+  float: left;
+}
+
+#message {
+  color: red;
+  display: inline;
+  font-size: large;
+}
+
 #ErrorMsg {
   color: red;
 }

@@ -1,4 +1,4 @@
-// delay function. Call with "delay(T);" to create a T ms delay
+// delay function. Call with "await delay(T);" to create a T ms delay
 const delay = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
 // #region CONSTANTS
@@ -13,19 +13,25 @@ const savedtextfield = document.getElementById("savedText");
 
 
 // #region BUTTON ATTACHMENTS
+// general
 document.getElementById("popout").addEventListener("click", PopOut);
 document.getElementById("reveal").addEventListener("click", Minimise);
+document.getElementById('back').addEventListener("click", back);
+// rename
+document.getElementById("Rename").addEventListener("click", Rename);
+document.getElementById("Save").addEventListener("click", RenameSave);
+document.getElementById("Cancel").addEventListener("click", RenameCancel);
+// add text
 document.getElementById("clearHead").addEventListener("click", ClearHead);
 document.getElementById("add").addEventListener("click", AddText);
 document.getElementById("clearText").addEventListener("click", ClearText);
 document.getElementById("copyNew").addEventListener("click", CopyText);
-document.getElementById("DeleteAll").addEventListener("click", DeleteAll);
-document.getElementById("SaveAll").addEventListener("click", SaveAll);
-document.getElementById("Rename").addEventListener("click", Rename);
-document.getElementById("Save").addEventListener("click", RenameSave);
-document.getElementById("Cancel").addEventListener("click", RenameCancel);
 head.addEventListener("change", LocalSaveChanges)
 text.addEventListener("change", LocalSaveChanges)
+// saved text
+document.getElementById("DeleteAll").addEventListener("click", DeleteAll);
+document.getElementById("SaveAll").addEventListener("click", SaveAll);
+document.getElementById("file").addEventListener("change", readFile);
 // #endregion
 
 
@@ -39,16 +45,14 @@ var len = 0;
 GetTitle();
 getCache();
 RestoreOld();
+
 // #endregion
 
 
-document.getElementById('back').addEventListener("click", back)
-async function back() {
-    await chrome.storage.session.set({page: "home"});
-    
-    window.location.href = "home.html";
 
-}
+
+
+
 
 // #region *************** GENERAL FUNCTIONS**************
 /** popout tab into new window */
@@ -127,12 +131,12 @@ function DeleteAll() {
     savedtextfield.replaceChildren();
 }
 
-/** Saves all notes to file in format:  Heading0 \n Content0 \n\n Heading1 \n Content1 \n\n... */
+/** Saves all notes to single file. Each note is separated by [\t \t\n\n] and the headers and body with [\t \t\n] so file is still human readable*/
 function SaveAll() {
     let title = document.getElementById("title").innerHTML
     let note = "";
     for (let i = 0; i < h.length; i++) {
-        note += h[i] + "\n" + t[i] + "\n\n";
+        note += h[i] + "\t \t\n" + t[i] + "\t \t\n\n";
     }
 
     var element = document.createElement('a');
@@ -142,6 +146,44 @@ function SaveAll() {
     document.body.appendChild(element);
     element.click();
     document.body.removeChild(element);
+}
+
+/** Reads uploaded files and addes them to list if valid */
+async function readFile() {
+    let count = 0;
+    const files = document.getElementById("file").files;
+    for (i in files) {
+        const fileType = files[i].type;
+        if (fileType == "text/plain") { // make sure is txt doc
+            let FileContent = await files[i].text();
+            const allNotes = FileContent.split("\t \t\n\n"); // get all notes   
+            
+            if (allNotes.length == 1) { // if single note
+                let fileName = files[i].name;
+                while (fileName[fileName.length-1] != ".") { // accounts for future inclusions of filetypes (if added), and any other text/plain documents other than .txt
+                    fileName = fileName.slice(0,-1);
+                }
+                fileName = fileName.slice(0,-1); // delete the "."
+                AddText(undefined, fileName, FileContent);
+                continue;
+            }
+
+            for (let j=0; j < allNotes.length; j++) {
+                const titleBodyPair = allNotes[j].split("\t \t\n")
+                if (titleBodyPair.length == 2) {
+                    AddText(undefined, titleBodyPair[0],titleBodyPair[1])
+                }
+            }
+        }
+        else {
+            count++;
+            if (count > 2) { // there are two extra not-file items from the for loop, such that filetype is undefined
+                document.getElementById("message").innerHTML = "<b>Please use a .txt file!</b>";
+                await delay(1000);
+                document.getElementById("message").innerHTML = "";
+            }
+        }
+    }
 }
 // #endregion
 
@@ -179,28 +221,19 @@ function CopyText() {
     navigator.clipboard.writeText(text.value);
 }
 
-/** saves changes to session cache upon deselect */
-async function LocalSaveChanges() {
-    await chrome.storage.session.set({tempH: head.value, tempT: text.value});
-}
-
-/** gets value from session cache upon loading in */
-async function RestoreOld() {
-    await delay(1); // for some reason, if there is no delay, it breaks EVERYTHING
-    var prevH = await chrome.storage.session.get(["tempH"]); // also, putting them in a single item as a list doesn't work either
-    var prevT = await chrome.storage.session.get(["tempT"]);
-    var pH = prevH.tempH;
-    var pT = prevT.tempT;
-    if (pH != undefined) { head.value = pH; }
-    if (pT != undefined) { text.value = pT; }
-}
-
 // #endregion
-
 
 // #region *************** ADD TEXT FUNCTIONS **************
 /** Saves text to list */
 function AddText(dummy = 'fuk u', headings = head.value, contents = text.value, id = len) {
+    // removing whitespace at end of notes. start doesn't matter, since html will ignore it
+    while (headings[headings.length-1] == " ") {
+        headings = headings.slice(0,-1);
+    }
+    while (contents[contents.length-1] == " ") {
+        contents = contents.slice(0,-1);
+    }
+
     if (headings == "") {
         headings = "Note " + len;
     }
@@ -527,6 +560,28 @@ async function saveToCache() {
 }
 
 // #endregion
+
+/** saves changes to session cache upon deselect */
+async function LocalSaveChanges() {
+    await chrome.storage.session.set({tempH: head.value, tempT: text.value});
+}
+
+/** gets value from session cache upon loading in */
+async function RestoreOld() {
+    await delay(1); // for some reason, if there is no delay, it breaks EVERYTHING
+    var prevH = await chrome.storage.session.get(["tempH"]); // also, putting them in a single item as a list doesn't work either
+    var prevT = await chrome.storage.session.get(["tempT"]);
+    var pH = prevH.tempH;
+    var pT = prevT.tempT;
+    if (pH != undefined) { head.value = pH; }
+    if (pT != undefined) { text.value = pT; }
+}
+
+
+async function back() {
+    await chrome.storage.session.set({page: "home"});
+    window.location.href = "home.html";
+}
 
 async function Pasteimage() {
     try {
